@@ -1,0 +1,24 @@
+experiment:
+  name: ssp_sst2_bert_base_ckpt_seed1
+  output_dir: outputs/ssp_sst2_bert_base/ckpt_seed1
+
+dataset:
+  name: sst2
+  max_seq_length: 128
+  cache_dir: data/sst2_cache
+
+model:
+  name: bert-base-uncased
+  num_labels: 2
+  cache_dir: checkpoints/bert-base-uncased
+  local_path: checkpoints/bert-base-uncased
+  checkpoint: outputs/clean/sst2_bert_base/seed1/ckpt_bert_base_sst2_seed1.pth
+
+ssp:
+  lambda_c: 2.0
+  num_batches: 128
+  ignore_first_n: 1
+  proj_dim: 128
+  quantile_q: 0.99
+  gmm_components: 2
+  gmm_max_iter: 50

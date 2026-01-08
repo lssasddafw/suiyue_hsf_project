@@ -1,0 +1,34 @@
+experiment:
+  name: backdoor_cifar10_vgg16_nodef
+  output_dir: outputs/backdoor_cifar10_vgg16_nodef
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+
+model:
+  name: vgg16
+  num_classes: 10
+
+training:
+  epochs: 150
+  lr: 0.01          # VGG 往往需要更小 lr，自己可以再调
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+attack:
+  type: badnets
+  poison_ratio: 0.1
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+defense:
+  type: none

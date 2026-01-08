@@ -1,0 +1,24 @@
+experiment:
+  name: ssp_cifar_resnet18_ckpt_seed2_nobn
+  output_dir: outputs/ssp_cifar_resnet18/ckpt_seed2_nobn
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+
+model:
+  name: resnet18
+  num_classes: 10
+  checkpoint: outputs/clean/cifar10_resnet18/seed2/ckpt_resnet18_cifar10_seed2.pth
+
+ssp:
+  lambda_c: 1.0
+  num_batches: 50
+  ignore_first_n: 1
+  proj_dim: 128
+  quantile_q: 0.99
+  gmm_components: 2
+  gmm_max_iter: 50
+  exclude_bn: true

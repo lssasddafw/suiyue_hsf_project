@@ -1,0 +1,29 @@
+experiment:
+  name: ssp_tinyimagenet_vit_b16
+  output_dir: outputs/ssp_tinyimagenet_vit_b16
+
+seed_list: [1, 2, 3, 4, 5]
+seed: 1
+
+device: "cuda"
+
+dataset:
+  name: tiny_imagenet
+  # 解压后应指向包含 train/ 和 val/ 的目录
+  root: ./data/tiny-imagenet-200/tiny-imagenet-200
+  split: val         # 用 val 子集避免随机增广，保证 SSP 子集固定
+  batch_size: 8
+  num_workers: 50
+  image_size: 160
+  shuffle: false     # 固定子集，避免 seed 间抖动
+
+model:
+  name: vit_b16
+  num_classes: 200
+  checkpoint: "outputs/vit_tinyimagenet_clean.pth"
+
+ssp:
+  lambda_values: 2.0
+  num_batches: 128            # 增大采样，稳定边界
+  grad_sample_batch_size: 32  # 每次反向传播的 mini-batch 大小
+  boundary_strategy: "argmax" 

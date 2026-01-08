@@ -1,0 +1,50 @@
+experiment:
+  name: ssp_transfer_cifar100_to_cifar10_resnet18
+  output_dir: outputs/ssp_transfer_cifar100_to_cifar10_resnet18
+
+seed: 42
+
+pretrain_dataset:
+  name: cifar100
+  root: ./data
+  batch_size: 128
+  num_workers: 50
+
+transfer_dataset:
+  name: cifar10
+  root: ./data
+  batch_size: 128
+  num_workers: 50
+
+model:
+  name: resnet18
+  num_classes_pretrain: 100
+  num_classes_transfer: 10
+
+training:
+  pretrain_epochs: 100
+  transfer_epochs: 40
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+ssp:
+  lambda_c: 1.0
+  num_batches: 10
+  proj_dim: 128
+  quantile_q: 0.99
+  gmm_components: 2
+  gmm_max_iter: 20
+  ema_beta: 0.0
+  shadow_update_interval: 0
+  inertia_gamma: 0.1
+  inertia_beta: 1.0
+  inertia_buffer: 0.1
+  repair_lambda: 0.5
+  trusted_maxlen: 200
+  trusted_outlier_alpha: 0.05
+  kl_rho: 0.5
+  kl_samples: 128
+  threshold_eta: 0.05
+  proto_xi_scale: 1.0

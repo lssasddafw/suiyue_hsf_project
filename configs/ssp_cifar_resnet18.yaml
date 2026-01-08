@@ -1,0 +1,27 @@
+experiment:
+  name: ssp_cifar_resnet18
+  output_dir: outputs/ssp_cifar_resnet18
+
+# 多个 seed 方便验证边界稳定性
+seed_list: [0, 1, 2, 3, 4]  # 共 5 个种子，如需严格 1-5 可自行调整
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128   # SSP 不需要太精细，这个随意一点
+
+model:
+  name: resnet18
+  num_classes: 10
+  pretrained: true
+  checkpoint: "checkpoints/ssp_cifar_resnet18_clean.pth"  # 建议使用干净预训练权重；缺失则会警告并用随机初始化
+
+ssp:
+  lambda_c: 1.0                    #0.1-10之间
+  num_batches: 64        # 至少几十个 batch  4/8/64/128  如果边界在不同seed之间抖动较大，优先增大值
+  ignore_first_n: 1      #避免第一层被认为假“peak”，
+  proj_dim: 128          #随机投影维度，影响能量模型，取值64-256之间  
+  quantile_q: 0.99       #能量阈值分数，0.99指99%判定为正常
+  gmm_components: 2      #
+  gmm_max_iter: 50       #GMM最大迭代次数

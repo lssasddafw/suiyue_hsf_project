@@ -1,0 +1,21 @@
+experiment:
+  name: ssp_cifar100_vgg16
+  output_dir: outputs/ssp_cifar100_vgg16
+
+seed_list: [1, 2, 3, 4, 5]
+seed: 1
+
+dataset:
+  name: cifar100
+  root: ./data
+  batch_size: 128
+  num_workers: 50
+
+model:
+  name: vgg16
+  num_classes: 100
+  checkpoint: "checkpoints/ssp_cifar100_vgg16_clean.pth"  # 建议使用干净预训练权重；缺失则会警告并用随机初始化
+
+ssp:
+  lambda_values: 1.0
+  num_batches: 64   # 增大采样，稳定边界

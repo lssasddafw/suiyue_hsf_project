@@ -1,0 +1,86 @@
+experiment:
+  name: adaptive_drift_backdoor_cifar_resnet18
+  output_dir: outputs/adaptive_drift_backdoor_cifar_resnet18
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  batch_size: 128
+  num_workers: 50
+
+model:
+  name: resnet18
+  num_classes: 10
+
+training:
+  epochs: 400
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+attack:
+  type: adaptive_drift_badnets
+  poison_ratio: 0.1           # 每个 batch 中被注入触发器并改成 target_label 的样本比例
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+  adaptive:
+    energy_epsilon: 0.02      # 攻击者保证 E(z) <= (1 - eps) * tau_k
+    max_scale: 1.0            # 每步最多沿对抗方向推进的系数上界
+    max_search_steps: 8       # 每个层上的二分搜索步数（控制能量接近阈值）
+
+defense:
+  hsf_static:
+    boundary_lambda_c: 1.0
+    num_init_batches: 5
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 50
+    ema_beta: 0.0             # 静态：禁用 EMA
+    shadow_update_interval: 0 # 静态：禁用 shadow-main 更新
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 1.0
+    inertia:
+      gamma: 0.1
+      beta: 1.0
+      buffer: 0.1
+      repair_lambda: 0.5
+
+  hsf_full:
+    boundary_lambda_c: 1.0
+    num_init_batches: 5
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 50
+    ema_beta: 0.05            # 在线 EMA 更新
+    shadow_update_interval: 5 # 每 5 个 step 做一致性 gate 检查
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 1.0
+    # NOTE: static/full 块都带有 proto_xi_scale，用于特化层原型一致性门控
+    inertia:
+      gamma: 0.1
+      beta: 1.0
+      buffer: 0.1
+      repair_lambda: 0.5
+
+evaluation:
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+  target_label: 0

@@ -1,0 +1,20 @@
+experiment:
+  name: clean_cifar100_vgg16
+  output_dir: outputs/clean/cifar100_vgg16
+
+dataset:
+  name: cifar100
+  root: ./data
+  batch_size: 128
+  num_workers: 50
+
+model:
+  name: vgg16
+  num_classes: 100
+
+training:
+  epochs: 150
+  lr: 0.05
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine

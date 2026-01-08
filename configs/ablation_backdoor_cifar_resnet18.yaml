@@ -1,0 +1,62 @@
+experiment:
+  name: ablation_backdoor_cifar_resnet18
+  output_dir: outputs/ablation_backdoor_cifar_resnet18
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+
+model:
+  name: resnet18
+  num_classes: 10
+
+training:
+  epochs: 300
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+attack:
+  type: badnets
+  poison_ratio: 0.1
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+defense:
+  base_type: hsf           # 我们用 base_type + variant，避免和原有 type=hsf 冲突
+  enforce_interval: 1
+  boundary:
+    lambda_c: 1.0
+    num_init_batches: 5
+  energy:
+    backend: stats
+    num_init_batches: 32
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 50
+  online:
+    ema_beta: 0.05                # EMA smoothing for trusted statistics
+    shadow_update_interval: 5     # refresh shadow-to-main every N steps
+    stats_collect_interval: 10
+    trusted_maxlen: 200           # size of trusted buffer T_k
+    trusted_outlier_alpha: 0.05   # fraction removed as outliers before refit
+    kl_rho: 0.5                   # symmetric KL gate tolerance
+    kl_samples: 128               # Monte Carlo samples for KL estimation
+    threshold_eta: 0.05           # τ 漂移容忍比例 η_k
+  inertia:
+    gamma: 0.1          # minimum shrink factor γ_k for general layers
+    beta: 1.0           # shrink slope β_k inside buffer
+    buffer: 0.1         # buffer width Δ_k (energy units)
+    repair_lambda: 0.5  # prototype mixing weight λ_k for special layers
+
+ablation:
+  variants: ["full", "global_reject", "global_repair", "random_boundary"]

@@ -1,0 +1,64 @@
+experiment:
+  name: _tmp_ablation_backdoor_cifar_resnet18_quick
+  output_dir: outputs/_tmp_ablation_backdoor_cifar_resnet18_quick
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+
+model:
+  name: resnet18
+  num_classes: 10
+
+training:
+  epochs: 200
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+attack:
+  type: badnets
+  poison_ratio: 0.1
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+defense:
+  base_type: hsf
+  enforce_interval: 1
+  boundary:
+    lambda_c: 1.0
+    num_init_batches: 2
+  energy:
+    backend: stats
+    num_init_batches: 16
+    proj_dim: 64
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 10
+  online:
+    ema_beta: 0.05
+    shadow_update_interval: 5
+    stats_collect_interval: 0
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 2.0
+  inertia:
+    gamma: 0.1
+    beta: 1.0
+    buffer: 2.0
+    repair_lambda: 0.5
+
+ablation:
+  variants: ["full", "global_reject", "global_repair", "random_boundary"]
+

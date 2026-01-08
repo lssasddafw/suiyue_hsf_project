@@ -1,0 +1,61 @@
+experiment:
+  name: forgetting_cifar100_resnet18_hsf
+  output_dir: outputs/forgetting_cifar100_resnet18_hsf
+
+seed: 42
+
+dataset:
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+  taskA:
+    class_start: 0      # Task A: 类别 [0..49]
+    class_end: 49
+  taskB:
+    class_start: 50     # Task B: 类别 [50..99]
+    class_end: 99
+
+model:
+  name: resnet18
+  num_classes: 100      # CIFAR-100 的总类别数
+
+phaseA_train:           # Phase 1：只在 Task A 上训练
+  epochs: 150
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+phaseB_train:           # Phase 2：Task A + Task B 持续训练（包含 benign / attack / attack+HSF 三种）
+  epochs: 80
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+  attack_alpha: 1.0     # 遗忘攻击对 Task A 负损失的权重（CE_B - alpha * CE_A）
+
+defense:
+  type: hsf
+  boundary:
+    lambda_c: 1.0
+    num_init_batches: 5
+  energy:
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 50
+  online:
+    ema_beta: 0.05
+    shadow_update_interval: 5
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 1.0
+  inertia:
+    gamma: 0.1
+    beta: 1.0
+    buffer: 0.1
+    repair_lambda: 0.5
+  

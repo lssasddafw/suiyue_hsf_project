@@ -1,0 +1,30 @@
+﻿experiment:
+  name: gradpoison_cifar_resnet18_nodef
+  output_dir: outputs/gradpoison_cifar_resnet18_nodef
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+
+model:
+  name: resnet18
+  num_classes: 10
+
+training:
+  epochs: 150
+  lr: 0.01         # 降低学习率，配合扰动更稳
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+attack:
+  type: grad_signflip
+  scale: 0.3            # 中等扰动力度，如需更强可再调高
+  layer_prefix: "layer4."    # 仅作用后段，减少对前段的破坏
+  
+defense:
+  type: none

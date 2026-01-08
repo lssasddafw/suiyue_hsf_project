@@ -1,0 +1,63 @@
+experiment:
+  name: ssp_functional_cifar_resnet18
+  output_dir: outputs/ssp_functional_cifar_resnet18
+
+seed: 42
+
+datasets:
+  source:              # 源任务：CIFAR-100
+    name: cifar100
+    root: ./data
+    batch_size: 128
+    num_workers: 50
+  target:              # 目标任务：CIFAR-10
+    name: cifar10
+    root: ./data
+    batch_size: 128
+    num_workers: 50
+
+model:
+  name: resnet18
+  source_num_classes: 100   # CIFAR-100
+  target_num_classes: 10    # CIFAR-10
+
+pretrain:                    # 在 CIFAR-100 上预训练
+  epochs: 150
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+  save_path: checkpoints/ssp_cifar100_resnet18.pth
+  resume_if_exists: true     # 若 save_path 存在则直接加载，不再重新训练
+
+transfer:                    # 迁移到 CIFAR-10 的 fine-tune 配置
+  epochs: 150
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+defense:                     # 只用到 SSP 边界部分，不用能量模型
+  type: hsf
+  boundary:
+    lambda_c: 1.0
+    num_init_batches: 5
+  energy:                    # 占位，可用默认值
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 50
+  online:
+    ema_beta: 0.05
+    shadow_update_interval: 5
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 1.0
+  inertia:
+    gamma: 0.1
+    beta: 1.0
+    buffer: 0.1
+    repair_lambda: 0.5

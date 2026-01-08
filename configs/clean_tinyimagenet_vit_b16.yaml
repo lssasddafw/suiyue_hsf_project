@@ -1,0 +1,15 @@
+experiment:
+  name: clean_tinyimagenet_vit_b16
+  output_dir: outputs/clean/tinyimagenet_vit_b16
+
+dataset:
+  root: ./data/tiny-imagenet-200/tiny-imagenet-200
+  batch_size: 64
+  num_workers: 50
+  image_size: 160
+
+training:
+  epochs: 150
+  lr: 3e-4
+  weight_decay: 0.05
+  warmup_ratio: 0.1

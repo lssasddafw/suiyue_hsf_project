@@ -1,0 +1,72 @@
+experiment:
+  name: fedpoison_cifar_resnet18_hsf
+  output_dir: outputs/fedpoison_cifar_resnet18_hsf
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 64
+
+model:
+  name: resnet18
+  num_classes: 10
+
+federated:
+  num_clients: 20            # fewer clients to cut per-round cost
+  clients_per_round: 3       # fewer participants per round
+  local_epochs: 1
+  noniid_alpha: 0.5          # Dirichlet; smaller -> more non-IID
+  malicious_frac: 0.2        # fraction of malicious clients
+  global_rounds: 20          # fewer global rounds to shorten runtime
+
+local_training:
+  lr: 0.05                   # slightly higher LR for faster local convergence
+  momentum: 0.9
+  weight_decay: 5e-4
+
+attack:
+  type: fed_backdoor
+  poison_ratio: 0.1
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+defense:
+  type: hsf
+  boundary:
+    lambda_c: 1.0
+    num_init_batches: 2      # fewer SSP init batches; faster startup
+  energy:
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 20         # reduce CPU load
+  online:
+    ema_beta: 0.05
+    shadow_update_interval: 20  # lower refresh frequency
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 1.0
+  inertia:
+    gamma: 0.1
+    beta: 1.0
+    buffer: 0.1
+    repair_lambda: 0.5
+
+evaluation:
+  asr_target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+profiling:
+  log_every_round: true

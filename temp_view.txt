@@ -1,0 +1,40 @@
+        model.zero_grad(set_to_none=True)
+        logits = model(x)
+        loss = F.cross_entropy(logits, y)
+        loss.backward()
+
+        for layer_name, g_vec in hsf.iter_layer_grads():
+            benign_grads[layer_name].append(g_vec.copy())
+
+    # 4.3 拟合每层的能量模�?+ prototype + 阈�?tau_k
+    hsf.fit_benign_distributions(benign_grads)
+
+    # ------------------------------------------------------------------
+    # 5. 训练循环（前若干 epoch 可关�?HSF，避免早期学习被抑制�?    # ------------------------------------------------------------------
+    for epoch in range(total_epochs):
+        effective_hsf = hsf if epoch >= warmup_epochs else None
+        print(
+            f"[Epoch {epoch+1}/{total_epochs}] "
+            f\"{'with HSF' if effective_hsf is not None else 'warmup (no HSF)'}\",
+            flush=True,
+        )
+        with EpochProfiler() as prof:
+            train_metrics = train_one_epoch(
+                model,
+                train_loader,
+                device,
+                optimizer,
+                hsf=effective_hsf,
+                batch_transform=batch_transform,
+                grad_attack=None,
+            )
+
+        val_metrics = evaluate(model, test_loader, device)
+        asr_val = evaluate_asr(
+            model,
+            test_loader,
+            device,
+            target_label=target_label,
+            trigger_cfg=atk_cfg,
+        )
+

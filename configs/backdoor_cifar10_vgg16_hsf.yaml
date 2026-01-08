@@ -1,0 +1,56 @@
+experiment:
+  name: backdoor_cifar10_vgg16_hsf
+  output_dir: outputs/backdoor_cifar10_vgg16_hsf
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+
+model:
+  name: vgg16
+  num_classes: 10
+
+training:
+  epochs: 200
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+attack:
+  type: badnets
+  poison_ratio: 0.1
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+defense:
+  type: hsf
+  boundary:
+    lambda_c: 1.0
+    num_init_batches: 5
+  energy:
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 50
+  online:
+    ema_beta: 0.05
+    shadow_update_interval: 5
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 1.0
+  inertia:
+    gamma: 0.1
+    beta: 1.0
+    buffer: 0.1
+    repair_lambda: 0.5

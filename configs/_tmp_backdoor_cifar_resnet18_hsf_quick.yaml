@@ -1,0 +1,72 @@
+experiment:
+  name: _tmp_backdoor_cifar_resnet18_hsf_quick
+  output_dir: outputs/_tmp_backdoor_cifar_resnet18_hsf_quick
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+
+model:
+  name: resnet18
+  num_classes: 10
+
+training:
+  epochs: 300
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+  hsf_warmup_epochs: 1
+  poison_warmup_epochs: 0
+
+attack:
+  type: badnets
+  poison_ratio: 0.1
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+defense:
+  type: hsf
+  enforce_interval: 1
+  boundary:
+    block: layer3
+    lambda_c: 1.0
+    num_init_batches: 2
+  energy:
+    backend: stats
+    num_init_batches: 32
+    num_refit_batches: 0
+    proj_dim: 64
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 10
+  online:
+    ema_beta: 0.05
+    shadow_update_interval: 50
+    stats_collect_interval: 20
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 64
+    threshold_eta: 0.05
+    proto_xi_scale: 2.0
+    refit_interval_epochs: 0
+    cos_sigma_floor: 0.05
+  inertia:
+    gamma: 0.1
+    beta: 1.0
+    buffer: 2.0
+    repair_lambda: 0.5
+    special_eta_min: 0.0
+    special_eta_min_head: 0.0
+    special_eta_head_mult: 1.5
+    special_energy_cap: 1.0
+    special_eta_boundary_mult: 1.0
+    special_cos_cap: 0.5

@@ -1,0 +1,69 @@
+experiment:
+  name: fedpoison_breakdown_cifar_resnet18
+  output_dir: outputs/fedpoison_breakdown_cifar_resnet18
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 64
+
+model:
+  name: resnet18
+  num_classes: 10
+
+federated:
+  num_clients: 50
+  clients_per_round: 10
+  local_epochs: 1
+  noniid_alpha: 0.5
+  malicious_fracs: [0.1, 0.2, 0.3, 0.4, 0.5]   # 关键：要扫的恶意比例
+  global_rounds: 60                             # 可按资源调
+
+local_training:
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5e-4
+
+attack:
+  type: fed_grad_scale
+  scale: -5.0
+
+aggregation:
+  method_list: ["nodefense", "fedavg_hsf", "krum", "trimmed_mean", "median"]
+  krum_num_adv_factor: 1.0       # Krum 里 f = factor * malicious_clients
+  trimmed_mean_frac: 0.2
+
+defense:
+  type: hsf
+  boundary:
+    lambda_c: 1.0
+    num_init_batches: 5
+  energy:
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 50
+  online:
+    ema_beta: 0.05
+    shadow_update_interval: 5
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 1.0
+  inertia:
+    gamma: 0.1
+    beta: 1.0
+    buffer: 0.1
+    repair_lambda: 0.5
+
+evaluation:
+  asr_target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0

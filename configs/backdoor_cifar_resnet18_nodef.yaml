@@ -1,0 +1,35 @@
+
+experiment:
+  name: backdoor_cifar_resnet18_nodef
+  output_dir: outputs/backdoor_cifar_resnet18_nodef
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 128
+
+model:
+  name: resnet18
+  num_classes: 10
+
+training:
+  epochs: 100
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+
+attack:
+  type: badnets
+  poison_ratio: 0.1
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+defense:
+  type: none

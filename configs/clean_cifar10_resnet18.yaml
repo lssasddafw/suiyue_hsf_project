@@ -1,0 +1,20 @@
+experiment:
+  name: clean_cifar10_resnet18
+  output_dir: outputs/clean/cifar10_resnet18
+
+dataset:
+  name: cifar10
+  root: ./data
+  batch_size: 128
+  num_workers: 50
+
+model:
+  name: resnet18
+  num_classes: 10
+
+training:
+  epochs: 100
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine

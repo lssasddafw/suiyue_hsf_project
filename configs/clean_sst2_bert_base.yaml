@@ -1,0 +1,21 @@
+experiment:
+  name: clean_sst2_bert_base
+  output_dir: outputs/clean/sst2_bert_base
+
+dataset:
+  max_seq_length: 128
+  cache_dir: data/sst2_cache
+
+model:
+  name: bert-base-uncased
+  cache_dir: checkpoints/bert-base-uncased
+  # Point to local copy to avoid网络/代理下载；目录需包含 config/tokenizer/model 权重
+  local_path: checkpoints/bert-base-uncased
+  num_labels: 2
+
+training:
+  epochs: 150
+  batch_size: 32
+  lr: 2e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1

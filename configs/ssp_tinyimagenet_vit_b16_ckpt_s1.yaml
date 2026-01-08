@@ -1,0 +1,23 @@
+experiment:
+  name: ssp_tinyimagenet_vit_b16_ckpt_seed1
+  output_dir: outputs/ssp_tinyimagenet_vit_b16/ckpt_seed1
+
+dataset:
+  root: ./data/tiny-imagenet-200/tiny-imagenet-200
+  batch_size: 64
+  num_workers: 50
+  image_size: 160
+
+model:
+  name: vit_b_16
+  num_classes: 200
+  checkpoint: outputs/clean/tinyimagenet_vit_b16/seed1/ckpt_vit_b16_tiny_seed1.pth
+
+ssp:
+  lambda_c: 2.0
+  num_batches: 128
+  ignore_first_n: 1
+  proj_dim: 128
+  quantile_q: 0.99
+  gmm_components: 2
+  gmm_max_iter: 50

@@ -1,0 +1,49 @@
+experiment:
+  name: fedpoison_cifar_resnet18_agg
+  output_dir: outputs/fedpoison_cifar_resnet18_agg
+
+seed: 42
+
+dataset:
+  name: cifar10
+  root: ./data
+  num_workers: 50
+  batch_size: 64
+
+model:
+  name: resnet18
+  num_classes: 10
+
+federated:
+  num_clients: 50
+  clients_per_round: 10
+  local_epochs: 1
+  noniid_alpha: 0.5
+  malicious_frac: 0.2
+  global_rounds: 20      # fewer rounds to avoid endless runs and allow recovery
+
+local_training:
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5e-4
+
+attack:
+  type: fed_backdoor
+  poison_ratio: 0.1
+  target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0
+
+aggregation:
+  method_list: ["fedavg", "krum", "trimmed_mean", "median"]
+  krum_num_adv: 10             # 对应 malicious_frac * num_clients 的上界
+  trimmed_mean_frac: 0.2
+
+evaluation:
+  asr_target_label: 0
+  trigger:
+    pattern: corner
+    size: 4
+    value: 1.0

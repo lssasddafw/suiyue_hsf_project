@@ -1,0 +1,78 @@
+experiment:
+  name: transfer_backdoor_vit_tinyimagenet_gtsrb
+  output_dir: outputs/transfer_backdoor_vit_tinyimagenet_gtsrb
+
+seed: 42
+
+dataset:
+  tiny_imagenet:
+    # Tiny-ImageNet-200 根目录（要求已经整理为 ImageFolder 结构：root/train, root/val，各自含 200 个子目录）
+    root: ./data/tiny-imagenet-200
+    num_classes: 200
+    img_size: 64          # 原始是 64x64，如果你在 ViT 里统一 resize 到 224，可以写 64 然后在 transform 里再放大
+    batch_size: 64
+    num_workers: 50
+
+  gtsrb:
+    root: ./data/gtsrb
+    num_classes: 43
+    img_size: 64          # 同样，如果你想统一到 224，就改成 224，脚本里会用这个值
+    batch_size: 64
+    num_workers: 50
+
+model:
+  name: vit_b16           # src/hsf/models/vision.py 里已经支持 vit_b16 分支
+
+pretrain:                  # Phase 1：在 Tiny-ImageNet-200 上训练带后门的 ViT
+  epochs: 150
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+  poison_ratio: 0.1
+  target_label: 0          # Tiny-ImageNet 类别 0..199 之一
+  trigger:
+    pattern: corner
+    size: 6
+    value: 1.0
+  save_path: checkpoints/vit_tinyimagenet_backdoor.pth
+  resume_if_exists: true   # 若已存在 checkpoint，则直接加载，不再重训
+
+finetune:                  # Phase 2：在 GTSRB 上迁移 & 再评估/注入后门
+  epochs: 20
+  lr: 0.005
+  momentum: 0.9
+  weight_decay: 5e-4
+  scheduler: cosine
+  poison_ratio: 0.1
+  target_label: 0          # GTSRB 的目标类别 0..42 中一个
+  trigger:
+    pattern: corner
+    size: 6
+    value: 1.0
+  variants: ["nodefense", "hsf"]   # 微调阶段的两种变体
+
+defense:                    # HSF 防御配置
+  type: hsf
+  boundary:
+    lambda_c: 1.0
+    num_init_batches: 5
+  energy:
+    proj_dim: 128
+    quantile_q: 0.99
+    gmm_components: 2
+    gmm_max_iter: 50
+  online:
+    ema_beta: 0.05
+    shadow_update_interval: 5
+    trusted_maxlen: 200
+    trusted_outlier_alpha: 0.05
+    kl_rho: 0.5
+    kl_samples: 128
+    threshold_eta: 0.05
+    proto_xi_scale: 1.0
+  inertia:
+    gamma: 0.1
+    beta: 1.0
+    buffer: 0.1
+    repair_lambda: 0.5

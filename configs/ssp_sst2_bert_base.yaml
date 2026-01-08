@@ -1,0 +1,27 @@
+experiment:
+  name: ssp_sst2_bert_base
+  output_dir: outputs/ssp_sst2_bert_base
+
+seed: 1
+device: "cuda"
+ 
+dataset:
+  name: sst2
+  cache_dir: ./data/sst2_cache
+  batch_size: 32
+  num_workers: 50
+  max_seq_length: 128
+  split: "train"
+
+model:
+  name: bert_base_uncased
+  num_classes: 2
+  checkpoint: "outputs/bert_sst2_clean.pth"
+
+ssp:
+  lambda_values: [2.0]
+  grad_sample_batch_size: 32
+  num_batches: 128               # 增大采样，稳定边界 
+  num_repeats: 3                # 每次实验重复 3 次再平均
+  candidate_layers: [1,2,3,4,5,6,7,8,9,10]  # 只在 encoder 中层选边界
+  max_seq_len: 128

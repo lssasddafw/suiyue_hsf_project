@@ -1,0 +1,13 @@
+
+torch
+torchvision
+tqdm
+pyyaml
+numpy
+scikit-learn
+matplotlib
+pillow
+datasets
+transformers>=4.35.0
+accelerate>=0.26.0
+protobuf
